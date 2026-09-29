@@ -2,176 +2,449 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- 🎯 CRITICAL MOBILE RESIZING FIX: Forces phone screens to scale content perfectly -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🌦️ Atmosphere OS</title>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  >
+
+  <meta
+    name="description"
+    content="Atmosphere OS — intelligent live weather information and daily guidance."
+  >
+
+  <meta name="theme-color" content="#08111f">
+
+  <title>Atmosphere OS</title>
+
+  <!-- PWA -->
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="Icon.png" sizes="512x512" type="image/png">
-  <link rel="apple-touch-icon" href="Icon.png">
-  <meta name="theme-color" content="#0d1117">
-  
-  <style>
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+  <!-- App Icons -->
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
 
-    body {
-      background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-      color: #c9d1d9;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 16px;
-    }
-
-    .app-wrapper {
-      width: 100%;
-      max-width: 400px;
-      background: linear-gradient(180deg, #b7791f 0%, #8b5e1d 100%);
-      border: 1px solid #4b3d2c;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .app-header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .app-header h1 {
-      font-size: 24px;
-      color: #f0f6fc;
-      margin-bottom: 4px;
-    }
-
-    .app-header p {
-      font-size: 14px;
-      color: #8b949e;
-    }
-
-    /* ==========================================
-       SEARCH BOX INPUT & BUTTON RESPONSIVENESS
-       ========================================== */
-    .search-container {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      width: 100%;
-    }
-
-    #city-input {
-      flex: 1;
-      background-color: #0d1117;
-      border: 1px solid #30363d;
-      color: #f0f6fc;
-      padding: 12px;
-      border-radius: 6px;
-      font-size: 16px; /* Prevents mobile browsers from zooming on tap */
-      outline: none;
-      width: 100%;
-    }
-
-    #city-input:focus {
-      border-color: #58a6ff;
-    }
-
-    #search-btn {
-      background-color: #238636;
-      color: #ffffff;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 15px;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-
-    #search-btn:hover {
-      background-color: #2ea043;
-    }
-
-    .weather-card {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 20px;
-      text-align: center;
-    }
-
-    #location-name {
-      font-size: 20px;
-      color: #f0f6fc;
-      margin-bottom: 12px;
-    }
-
-    .metrics-display {
-      margin: 16px 0;
-    }
-
-    #temperature-digits {
-      font-size: 48px;
-      font-weight: bold;
-      color: #58a6ff;
-    }
-
-    .unit {
-      font-size: 24px;
-      color: #8b949e;
-      vertical-align: super;
-    }
-
-    #weather-condition {
-      font-size: 14px;
-      color: #8b949e;
-    }
-
-    #offline-banner {
-      width: 100%;
-      max-width: 400px;
-      border-radius: 6px;
-      margin-bottom: 12px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-  </style>
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <div id="offline-banner"></div>
+  <!-- ================================
+       APP SHELL
+  ================================= -->
 
-  <main class="app-wrapper">
-    
+  <div class="app-shell">
+
+    <!-- ================================
+         HEADER
+    ================================= -->
+
     <header class="app-header">
-      <h1>🌦️ Atmosphere OS</h1>
-      <p>Meteorological Intelligence</p>
+
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span>☁</span>
+        </div>
+
+        <div class="brand-text">
+          <h1>Atmosphere OS</h1>
+          <p>Weather intelligence</p>
+        </div>
+      </div>
+
+      <button
+        id="refresh-btn"
+        class="icon-button"
+        type="button"
+        aria-label="Refresh weather"
+        title="Refresh weather"
+      >
+        ↻
+      </button>
+
     </header>
 
-    <section class="search-container">
-      <input type="text" id="city-input" placeholder="Enter target city name...">
-      <button id="search-btn">Fetch</button>
-    </section>
 
-    <section class="weather-card">
-      <h2 id="location-name">----</h2>
-      
-      <div class="metrics-display">
-        <span id="temperature-digits">--</span><span class="unit">°C</span>
+    <!-- ================================
+         LOCATION BAR
+    ================================= -->
+
+    <section class="location-section">
+
+      <div class="location-info">
+
+        <span class="location-pin" aria-hidden="true">📍</span>
+
+      <p class="small-label">YOUR LOCATION</p>
+
+<h2 id="location-name">
+  Location unavailable
+</h2>
+
+<p class="current-time">
+  <span id="current-time">--:--:--</span>
+</p>
+
       </div>
-      
-      <p id="weather-condition">Please execute a location query above.</p>
+
+      <button
+        id="location-btn"
+        class="location-button"
+        type="button"
+      >
+        Use my location
+      </button>
+
     </section>
 
-  </main>
 
-  <!-- Wire up your persistent JavaScript execution layer -->
+    <!-- ================================
+         SEARCH
+    ================================= -->
+
+    <section class="search-section">
+
+      <form id="search-form">
+
+        <div class="search-box">
+
+          <span class="search-icon" aria-hidden="true">⌕</span>
+
+          <input
+            id="city-input"
+            type="search"
+            placeholder="Search for a city..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+
+          <button
+            id="search-btn"
+            type="submit"
+          >
+            Search
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+
+    <!-- ================================
+         MAIN WEATHER CARD
+    ================================= -->
+
+    <main>
+
+      <section class="weather-hero" id="weather-card">
+
+        <div class="weather-top">
+
+          <div>
+            <p class="small-label">CURRENT CONDITIONS</p>
+
+            <p id="weather-date">
+              Waiting for weather data...
+            </p>
+          </div>
+
+          <div
+            id="weather-icon"
+            class="weather-icon"
+            aria-label="Weather condition"
+          >
+            🌤️
+          </div>
+
+        </div>
+
+
+        <div class="temperature-area">
+
+          <div class="temperature">
+            <span id="temperature">--</span>
+            <span class="temperature-unit">°C</span>
+          </div>
+
+          <div class="condition-area">
+
+            <h2 id="weather-condition">
+              Waiting for weather
+            </h2>
+
+            <p>
+              Feels like
+              <strong id="feels-like">--</strong>°C
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- Weather Metrics -->
+
+        <div class="weather-metrics">
+
+          <div class="metric">
+            <span class="metric-icon">💧</span>
+            <div>
+              <span class="metric-label">Humidity</span>
+              <strong id="humidity">--%</strong>
+            </div>
+          </div>
+
+          <div class="metric">
+            <span class="metric-icon">💨</span>
+            <div>
+              <span class="metric-label">Wind</span>
+              <strong id="wind-speed">-- km/h</strong>
+            </div>
+          </div>
+
+          <div class="metric">
+            <span class="metric-icon">☁️</span>
+            <div>
+              <span class="metric-label">Clouds</span>
+              <strong id="cloud-cover">--%</strong>
+            </div>
+          </div>
+
+          <div class="metric">
+            <span class="metric-icon">👁️</span>
+            <div>
+              <span class="metric-label">Visibility</span>
+              <strong id="visibility">-- km</strong>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================================
+           WHAT THIS MEANS
+      ================================= -->
+
+      <section class="info-card">
+
+        <div class="section-heading">
+
+          <div class="section-icon">🧠</div>
+
+          <div>
+            <p class="small-label">SMART INTERPRETATION</p>
+            <h2>What does this mean?</h2>
+          </div>
+
+        </div>
+
+        <p id="weather-explanation">
+          Atmosphere OS will explain your current weather here in simple,
+          everyday language.
+        </p>
+
+      </section>
+
+
+      <!-- ================================
+           DAILY ADVICE
+      ================================= -->
+
+      <section class="advice-card">
+
+        <div class="section-heading">
+
+          <div class="section-icon">🎯</div>
+
+          <div>
+            <p class="small-label">PERSONAL GUIDANCE</p>
+            <h2>Today's advice</h2>
+          </div>
+
+        </div>
+
+        <p id="daily-advice">
+          Your personalized weather advice will appear here once
+          weather data is available.
+        </p>
+
+        <div class="advice-tags">
+
+          <span id="outdoor-status">
+            🚶 Outdoor activity: --
+          </span>
+
+          <span id="rain-status">
+            🌧️ Rain: --
+          </span>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================================
+           HOURLY FORECAST
+      ================================= -->
+
+      <section class="forecast-section">
+
+        <div class="section-heading">
+
+          <div class="section-icon">⏱️</div>
+
+          <div>
+            <p class="small-label">COMING HOURS</p>
+            <h2>Today's forecast</h2>
+          </div>
+
+        </div>
+
+        <div
+          id="hourly-forecast"
+          class="forecast-list"
+        >
+
+          <div class="forecast-placeholder">
+            Forecast data will appear here.
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================================
+           SUN INFORMATION
+      ================================= -->
+
+      <section class="sun-card">
+
+        <div class="sun-item">
+
+          <span class="sun-icon">🌅</span>
+
+          <div>
+            <span class="metric-label">Sunrise</span>
+            <strong id="sunrise">--:--</strong>
+          </div>
+
+        </div>
+
+        <div class="sun-divider"></div>
+
+        <div class="sun-item">
+
+          <span class="sun-icon">🌇</span>
+
+          <div>
+            <span class="metric-label">Sunset</span>
+            <strong id="sunset">--:--</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================================
+           AROUND YOU
+      ================================= -->
+
+      <section class="around-card">
+
+        <div class="section-heading">
+
+          <div class="section-icon">📡</div>
+
+          <div>
+            <p class="small-label">LOCAL AWARENESS</p>
+            <h2>Around you</h2>
+          </div>
+
+        </div>
+
+        <div class="around-grid">
+
+          <div class="around-item">
+
+            <span>🌦️</span>
+
+            <div>
+              <strong>Weather activity</strong>
+              <p id="nearby-weather">
+                Waiting for live conditions...
+              </p>
+            </div>
+
+          </div>
+
+
+          <div class="around-item">
+
+            <span>📍</span>
+
+            <div>
+              <strong>Location status</strong>
+              <p id="location-status">
+                Location permission not granted.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        <p class="around-note">
+          Nearby events and local information can be connected
+          to Atmosphere OS in a future version.
+        </p>
+
+      </section>
+
+
+     
+
+
+      <!-- ================================
+           LAST UPDATED
+      ================================= -->
+
+      <p
+        id="last-updated"
+        class="last-updated"
+      >
+        No weather update yet.
+      </p>
+
+    </main>
+
+
+    <!-- ================================
+         FOOTER
+    ================================= -->
+
+    <footer class="app-footer">
+
+      <p>Atmosphere OS</p>
+
+      <span>Live weather intelligence</span>
+
+    </footer>
+
+  </div>
+
+
+  <!-- ================================
+       JAVASCRIPT
+  ================================= -->
+
   <script src="app.js"></script>
+
 </body>
 </html>
